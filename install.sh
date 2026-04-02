@@ -107,7 +107,9 @@ echo "  -> Copied lofinotify-watcher.sh"
 # 4. Install systemd service (points to the copy in game dir)
 echo "[4/5] Installing systemd user service..."
 mkdir -p "$HOME/.config/systemd/user"
-sed "s|WATCHER_PATH_PLACEHOLDER|$MOD_DIR/lofinotify-watcher.sh|" \
+# Systemd requires spaces in ExecStart paths to be escaped with \x20
+ESCAPED_PATH="$(printf '%s' "$MOD_DIR/lofinotify-watcher.sh" | sed 's/ /\\x20/g')"
+sed "s|WATCHER_PATH_PLACEHOLDER|$ESCAPED_PATH|" \
     "$SCRIPT_DIR/lofinotify.service" > "$HOME/.config/systemd/user/lofinotify.service"
 systemctl --user daemon-reload
 systemctl --user enable lofinotify.service
