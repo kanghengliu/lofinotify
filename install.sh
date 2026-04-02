@@ -107,10 +107,21 @@ echo "  -> Copied lofinotify-watcher.sh"
 # 4. Install systemd service (points to the copy in game dir)
 echo "[4/5] Installing systemd user service..."
 mkdir -p "$HOME/.config/systemd/user"
-# Systemd requires spaces in ExecStart paths to be escaped with \x20
-ESCAPED_PATH="$(printf '%s' "$MOD_DIR/lofinotify-watcher.sh" | sed 's/ /\\x20/g')"
-sed "s|WATCHER_PATH_PLACEHOLDER|$ESCAPED_PATH|" \
-    "$SCRIPT_DIR/lofinotify.service" > "$HOME/.config/systemd/user/lofinotify.service"
+# Write service file directly — systemd needs \s (space) escaped in ExecStart
+WATCHER="$MOD_DIR/lofinotify-watcher.sh"
+cat > "$HOME/.config/systemd/user/lofinotify.service" <<SVCEOF
+[Unit]
+Description=LofiNotify - Pomodoro timer notifications for Chill With You
+
+[Service]
+Type=simple
+ExecStart=${WATCHER// /\\x20}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+SVCEOF
 systemctl --user daemon-reload
 systemctl --user enable lofinotify.service
 systemctl --user start lofinotify.service

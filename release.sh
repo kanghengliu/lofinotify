@@ -19,7 +19,6 @@ mkdir "$STAGING/LofiNotify"
 cp "$SCRIPT_DIR/LofiNotifyPlugin/bin/Release/net472/LofiNotifyPlugin.dll" "$STAGING/LofiNotify/"
 cp "$SCRIPT_DIR/install.sh"              "$STAGING/LofiNotify/"
 cp "$SCRIPT_DIR/lofinotify-watcher.sh"   "$STAGING/LofiNotify/"
-cp "$SCRIPT_DIR/lofinotify.service"      "$STAGING/LofiNotify/"
 
 cd "$STAGING"
 zip -rq "$OUT" LofiNotify/
