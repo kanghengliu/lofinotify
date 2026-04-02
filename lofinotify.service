@@ -1,0 +1,11 @@
+[Unit]
+Description=LofiNotify - Pomodoro timer notifications for Chill With You
+[Service]
+Type=simple
+# install.sh will rewrite this path to match actual install location
+ExecStart=WATCHER_PATH_PLACEHOLDER
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
