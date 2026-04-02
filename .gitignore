@@ -1,0 +1,13 @@
+# Build outputs
+LofiNotifyPlugin/bin/
+LofiNotifyPlugin/obj/
+
+# Local config (contains machine-specific game path)
+LofiNotifyPlugin/GameDir.props
+.gamedir
+
+# Decompiled sources (for reference only, not part of the mod)
+decompiled/
+
+# BepInEx download
+bepinex.zip
