@@ -2,9 +2,10 @@
 # install.sh - Install LofiNotify mod for "Chill With You Lo-Fi Story"
 #
 # This script:
-# 1. Copies the BepInEx plugin DLL to the game's plugin directory
-# 2. Installs the systemd user service for desktop notifications
-# 3. Configures Steam launch options for BepInEx + Proton
+# 1. Downloads and extracts BepInEx if not already present
+# 2. Copies the BepInEx plugin DLL to the game's plugin directory
+# 3. Installs the systemd user service for desktop notifications
+# 4. Configures Steam launch options for BepInEx + Proton
 
 set -euo pipefail
 
@@ -49,21 +50,44 @@ if [[ ! -f "$PLUGIN_DLL" ]]; then
     exit 1
 fi
 
-if [[ ! -d "$GAME_DIR/BepInEx" ]]; then
-    echo "ERROR: BepInEx not found in game directory."
-    echo "Download BepInEx 5.x (win_x64) and extract it to:"
-    echo "  $GAME_DIR"
-    exit 1
+# 1. Install BepInEx if missing
+BEPINEX_VERSION="5.4.23.2"
+BEPINEX_URL="https://github.com/BepInEx/BepInEx/releases/download/v${BEPINEX_VERSION}/BepInEx_win_x64_${BEPINEX_VERSION}.zip"
+
+if [[ ! -d "$GAME_DIR/BepInEx/core" ]]; then
+    echo "[1/4] BepInEx not found — downloading v${BEPINEX_VERSION}..."
+
+    if ! command -v curl &>/dev/null && ! command -v wget &>/dev/null; then
+        echo "ERROR: curl or wget required to download BepInEx."
+        exit 1
+    fi
+
+    tmpzip="$(mktemp --suffix=.zip)"
+    trap 'rm -f "$tmpzip"' EXIT
+
+    if command -v curl &>/dev/null; then
+        curl -fSL "$BEPINEX_URL" -o "$tmpzip"
+    else
+        wget -q "$BEPINEX_URL" -O "$tmpzip"
+    fi
+
+    echo "  Extracting to $GAME_DIR ..."
+    unzip -qo "$tmpzip" -d "$GAME_DIR"
+    rm -f "$tmpzip"
+    trap - EXIT
+    echo "  -> BepInEx v${BEPINEX_VERSION} installed"
+else
+    echo "[1/4] BepInEx already present, skipping download."
 fi
 
-# 1. Install plugin
-echo "[1/3] Installing BepInEx plugin..."
+# 2. Install plugin
+echo "[2/4] Installing BepInEx plugin..."
 mkdir -p "$GAME_DIR/BepInEx/plugins"
 cp "$PLUGIN_DLL" "$GAME_DIR/BepInEx/plugins/"
 echo "  -> Copied LofiNotifyPlugin.dll to BepInEx/plugins/"
 
-# 2. Install systemd service
-echo "[2/3] Installing systemd user service..."
+# 3. Install systemd service
+echo "[3/4] Installing systemd user service..."
 mkdir -p "$HOME/.config/systemd/user"
 sed "s|WATCHER_PATH_PLACEHOLDER|$SCRIPT_DIR/lofinotify-watcher.sh|" \
     "$SCRIPT_DIR/lofinotify.service" > "$HOME/.config/systemd/user/lofinotify.service"
@@ -72,8 +96,8 @@ systemctl --user enable lofinotify.service
 systemctl --user start lofinotify.service
 echo "  -> Service installed and started"
 
-# 3. Remind about winhttp override
-echo "[3/3] Steam/Proton setup..."
+# 4. Remind about winhttp override
+echo "[4/4] Steam/Proton setup..."
 echo ""
 echo "  IMPORTANT: You need to set the winhttp DLL override for Proton."
 echo "  Add this to the game's Steam launch options:"
