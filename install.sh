@@ -14,7 +14,12 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PLUGIN_DLL="$SCRIPT_DIR/LofiNotifyPlugin/bin/Release/net472/LofiNotifyPlugin.dll"
+# Support both release layout (DLL next to script) and dev layout
+if [[ -f "$SCRIPT_DIR/LofiNotifyPlugin.dll" ]]; then
+    PLUGIN_DLL="$SCRIPT_DIR/LofiNotifyPlugin.dll"
+else
+    PLUGIN_DLL="$SCRIPT_DIR/LofiNotifyPlugin/bin/Release/net472/LofiNotifyPlugin.dll"
+fi
 
 # Resolve game directory
 if [[ -n "${GAME_DIR:-}" ]]; then

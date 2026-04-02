@@ -11,3 +11,6 @@ decompiled/
 
 # BepInEx download
 bepinex.zip
+
+# Release artifacts
+dist/
