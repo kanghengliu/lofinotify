@@ -54,10 +54,15 @@ GAME_DIR=/path/to/game ./install.sh
 
 Requires .NET SDK 8.0+ (`dotnet-sdk` on Arch).
 
-The project needs references to game DLLs. Create a file pointing to your game install:
+The project needs references to game DLLs (and BepInEx must be installed in the
+game directory). Create `LofiNotifyPlugin/GameDir.props`:
 
-```
-echo '/path/to/Chill with You Lo-Fi Story' > LofiNotifyPlugin/GameDir.props
+```xml
+<Project>
+  <PropertyGroup>
+    <GameDir>/path/to/Chill with You Lo-Fi Story</GameDir>
+  </PropertyGroup>
+</Project>
 ```
 
 Build:
