@@ -4,6 +4,16 @@ Desktop notifications for the pomodoro timer in **Chill With You Lo-Fi Story**.
 
 The game has a built-in pomodoro timer but no way to notify you when sessions end.
 This mod hooks into the timer and sends Linux desktop notifications via `notify-send`.
+## Screenshots
+
+Starting a pomodoro session:
+![Start](./assets/start.png)
+
+Breaking:
+![Break](./assets/break.png)
+
+Pomodoro complete:
+![Complete](./assets/complete.png)
 
 ## Events
 
